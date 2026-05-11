@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Lesson 0 · Packages 包系统 · Go Learning</title>
+<link rel="stylesheet" href="../../assets/style.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/themes/prism-tomorrow.min.css" />
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <a href="../../README.html" class="home-link">⬢ Go Learning</a>
+    <a href="../../study-plan.html">学习总览 · Study Plan</a>
+    <a href="../../PROJECT_RULES.html">📐 PROJECT RULES</a>
+
+    <h2>📚 架构对照 docs</h2>
+    <a href="../../docs/java_go_architecture.html">Java/Go 架构思路</a>
+    <a href="../../docs/java_go_concurrency.html">Java/Go 并发对比</a>
+    <a href="../../docs/java_go_design_patterns.html">Java/Go 设计模式</a>
+    <a href="../../docs/java_go_microservices.html">Java/Go 微服务</a>
+
+    <h2>Unit 1 · 基础与心智模型</h2>
+    <a href="../../unit_01_fundamentals/lesson_00_packages/lesson_00_packages.html" class="active">L0 · Packages</a>
+    <a href="../../unit_01_fundamentals/lesson_01_basics/lesson_01_basics.html">L1 · Basics 基础语法</a>
+    <a href="../../unit_01_fundamentals/lesson_02_collections/lesson_02_collections.html">L2 · Collections 集合</a>
+    <a href="../../unit_01_fundamentals/lesson_03_structs_interfaces/lesson_03_structs_interfaces.html">L3 · Struct & Interface</a>
+    <a href="../../unit_01_fundamentals/lesson_04_pointers/lesson_04_pointers.html">L4 · Pointers 指针</a>
+    <a href="../../unit_01_fundamentals/lesson_05_error_handling/lesson_05_error_handling.html">L5 · Error Handling</a>
+    <a href="../../unit_01_fundamentals/lesson_06_java_go_pitfalls/lesson_06_java_go_pitfalls.html">L6 · Java→Go 坑点专项</a>
+
+    <h2>Unit 2 · 并发与并行</h2>
+    <a href="../../unit_02_concurrency/lesson_01_goroutine/lesson_01_goroutine.html">L1 · Goroutine</a>
+    <a href="../../unit_02_concurrency/lesson_02_channel/lesson_02_channel.html">L2 · Channel</a>
+    <a href="../../unit_02_concurrency/lesson_03_select/lesson_03_select.html">L3 · Select</a>
+    <a href="../../unit_02_concurrency/lesson_04_context/lesson_04_context.html">L4 · Context</a>
+    <a href="../../unit_02_concurrency/lesson_05_sync_atomic/lesson_05_sync_atomic.html">L5 · Sync / Atomic</a>
+    <a href="../../unit_02_concurrency/lesson_06_race_detector/lesson_06_race_detector.html">L6 · Race Detector</a>
+
+    <h2>Unit 3 · 底层原理 & 性能</h2>
+    <a href="../../unit_03_performance/lesson_01_gmp_scheduler/lesson_01_gmp_scheduler.html">L1 · G-M-P 调度器</a>
+  </aside>
+
+  <main>
+    <nav class="breadcrumb">
+      <a href="../../README.html">⬢ Home</a>
+      <span class="sep">/</span>
+      <a href="../../study-plan.html">Study Plan</a>
+      <span class="sep">/</span>
+      <span class="current">Unit 1 · Lesson 0 · Packages</span>
+    </nav>
+
+    <h1>Lesson 0 · Go Package 系统详解</h1>
+
+    <p>本课程为 Java 开发者建立 Go <strong>Package / Import / Module / Visibility</strong> 的完整心智模型,并把所有概念与 Maven/Gradle、JDK 包系统一一对照。</p>
+
+    <div class="callout note">
+      <span class="callout-title">学习地图</span>
+      Package 是 Go 代码的基本组织单元,Import 是引用机制,Module 是项目级依赖管理,而 Visibility(可见性)由<strong>首字母大小写</strong>静默决定。
+      理解这 4 件事的彼此关系,就掌握了一个 Go 项目骨架。
+    </div>
+
+    <div class="diagram">
+      <div class="mermaid">
+flowchart LR
+  S0[0.1<br/>Package 基础]:::sec --> S1[0.2<br/>Import 机制]:::sec
+  S1 --> S2[0.3<br/>Go Module 依赖]:::sec
+  S2 --> S3[0.4<br/>可见性规则]:::vip
+
+  classDef sec fill:#89b4fa,color:#11111b,stroke:#89b4fa;
+  classDef vip fill:#fab387,color:#11111b,stroke:#fab387;
+      </div>
+      <div class="diagram-caption">图 · Lesson 0 的 4 个 Section 推进顺序</div>
+    </div>
+
+    <h2 id="sections">📑 课程目录</h2>
+
+    <div class="card-grid">
+      <a class="card" href="./01_package_basics.html">
+        <div class="card-title">0.1 · Go Package 基础</div>
+        <div class="card-desc">
+          什么是 Package · <code>package</code> 声明 · 目录与 Package 的关系
+          <span class="badge badge-java">JAVA 对照</span>
+        </div>
+      </a>
+      <a class="card" href="./02_import_mechanism.html">
+        <div class="card-title">0.2 · Import 机制</div>
+        <div class="card-desc">
+          <code>import</code> 语法 · 命名/点/下划线导入 · 与 Java import 对比
+        </div>
+      </a>
+      <a class="card" href="./03_go_modules.html">
+        <div class="card-title">0.3 · Go Module 系统</div>
+        <div class="card-desc">
+          <code>go.mod</code> / <code>go.sum</code> · <code>go mod tidy</code> · 与 Maven/Gradle 对比
+        </div>
+      </a>
+      <a class="card" href="./04_visibility_rules.html">
+        <div class="card-title">0.4 · 可见性规则</div>
+        <div class="card-desc">
+          首字母大小写控制 public/private · 与 Java 修饰符对比
+          <span class="badge badge-pitfall">PITFALL</span>
+        </div>
+      </a>
+    </div>
+
+    <h2 id="run">🚀 运行方式</h2>
+    <p>在 <code>main.go</code> 中调用 <code>packages.Run()</code> 即可运行本课程示例代码。</p>
+    <pre class="language-bash"><code>go run .
+go test ./unit_01_fundamentals/lesson_00_packages</code></pre>
+
+    <div class="page-nav">
+      <a class="prev" href="../../docs/java_go_microservices.html">
+        <div class="label">← 上一页</div>
+        <div class="title">Java/Go 微服务</div>
+      </a>
+      <a class="next" href="./01_package_basics.html">
+        <div class="label">开始 →</div>
+        <div class="title">0.1 · Package 基础</div>
+      </a>
+    </div>
+  </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-core.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.0/dist/mermaid.min.js"></script>
+<script src="../../assets/site.js"></script>
+</body>
+</html>

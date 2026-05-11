@@ -12,8 +12,16 @@
   <aside class="sidebar">
     <a href="../../README.html" class="home-link">⬢ Go Learning</a>
     <a href="../../study-plan.html">学习总览 · Study Plan</a>
+    <a href="../../PROJECT_RULES.html">📐 PROJECT RULES</a>
+
+    <h2>📚 架构对照 docs</h2>
+    <a href="../../docs/java_go_architecture.html">Java/Go 架构思路</a>
+    <a href="../../docs/java_go_concurrency.html">Java/Go 并发对比</a>
+    <a href="../../docs/java_go_design_patterns.html">Java/Go 设计模式</a>
+    <a href="../../docs/java_go_microservices.html">Java/Go 微服务</a>
 
     <h2>Unit 1 · 基础与心智模型</h2>
+    <a href="../../unit_01_fundamentals/lesson_00_packages/lesson_00_packages.html">L0 · Packages</a>
     <a href="../../unit_01_fundamentals/lesson_01_basics/lesson_01_basics.html">L1 · Basics 基础语法</a>
     <a href="../../unit_01_fundamentals/lesson_02_collections/lesson_02_collections.html">L2 · Collections 集合</a>
     <a href="../../unit_01_fundamentals/lesson_03_structs_interfaces/lesson_03_structs_interfaces.html">L3 · Struct & Interface</a>
@@ -22,16 +30,15 @@
     <a href="../../unit_01_fundamentals/lesson_06_java_go_pitfalls/lesson_06_java_go_pitfalls.html">L6 · Java→Go 坑点专项</a>
 
     <h2>Unit 2 · 并发与并行</h2>
-    <a href="../lesson_01_goroutine_csp/lesson_01_goroutine_csp.html">L1 · Goroutine & CSP</a>
-    <a href="../lesson_02_channel_patterns/lesson_02_channel_patterns.html">L2 · Channel 模式</a>
-    <a href="../lesson_03_select_timeout/lesson_03_select_timeout.html">L3 · Select / Timeout</a>
-    <a href="./lesson_04_context.html" class="active">L4 · Context</a>
-    <div class="lesson-group">
-      <a href="./01_context_philosophy.html">4.1 设计哲学</a>
-      <a href="./02_context_tree.html">4.2 Context 树</a>
-    </div>
+    <a href="../lesson_01_goroutine/lesson_01_goroutine.html">L1 · Goroutine</a>
+    <a href="../lesson_02_channel/lesson_02_channel.html">L2 · Channel</a>
+    <a href="../lesson_03_select/lesson_03_select.html">L3 · Select</a>
+    <a href="../lesson_04_context/lesson_04_context.html" class="active">L4 · Context</a>
     <a href="../lesson_05_sync_atomic/lesson_05_sync_atomic.html">L5 · Sync / Atomic</a>
     <a href="../lesson_06_race_detector/lesson_06_race_detector.html">L6 · Race Detector</a>
+
+    <h2>Unit 3 · 底层原理 & 性能</h2>
+    <a href="../../unit_03_performance/lesson_01_gmp_scheduler/lesson_01_gmp_scheduler.html">L1 · G-M-P 调度器</a>
   </aside>
 
   <main>
@@ -45,69 +52,70 @@
 
     <h1>Lesson 4 · Context 传递与级联取消</h1>
 
-    <p>本课进入 Go 服务端开发最重要的工具:<strong><code>context.Context</code></strong>。它是请求链路中传递「取消信号、超时、截止时间、元数据」的<strong>统一语言</strong>。
-    一旦你写过 Go 微服务,几乎每一个函数签名都会以 <code>ctx context.Context</code> 开头——这不是约定,是 Go 团队官方推荐。</p>
+    <p>Context 是 Go 微服务的「请求血脉」——一条贯穿 HTTP/gRPC handler、数据库、缓存、下游 RPC 的「取消 + 超时 + 元数据」通道。Java 程序员要把它当作「显式版的 ThreadLocal + InterruptibleFuture + Tracing MDC 三合一」。</p>
 
     <div class="callout note">
-      <span class="callout-title">为什么 Context 是 Go 的「神器」</span>
-      在 Java 里,「中断一个长时间任务」要靠 <code>Thread.interrupt()</code>;
-      「带超时调用」要靠 <code>Future.get(timeout)</code>;
-      「在线程间传递请求上下文」要靠 <code>ThreadLocal</code> / MDC。
-      Go 把这三件事统一到一个接口 <code>context.Context</code>,可以<strong>跨 goroutine 边界传播</strong>,而且<strong>层层派生、级联取消</strong>。
+      <span class="callout-title">学习地图</span>
+      本 Lesson 围绕 3 个 Section 展开:先理解 Context 接口的 4 个方法 → 再学会派生(WithCancel/WithTimeout/WithValue)→ 最后掌握跨服务传播的工程化最佳实践。
     </div>
 
     <div class="diagram">
       <div class="mermaid">
 flowchart LR
-  S1[4.1<br/>Context 设计哲学]:::sec --> S2[4.2<br/>Context 树结构与级联取消]:::pit
+  S1[4.1<br/>Context 基础<br/>接口 + Background/TODO]:::sec --> S2[4.2<br/>派生 Context<br/>WithCancel/Timeout/Value]:::sec
+  S2 --> S3[4.3<br/>传播最佳实践<br/>HTTP / RPC / 中间件]:::pit
 
   classDef sec fill:#89b4fa,color:#11111b,stroke:#89b4fa;
-  classDef pit fill:#cba6f7,color:#11111b,stroke:#cba6f7;
+  classDef pit fill:#fab387,color:#11111b,stroke:#fab387;
       </div>
-      <div class="diagram-caption">图 · Lesson 4 的两个 Section 推进顺序</div>
+      <div class="diagram-caption">图 · Lesson 4 三个 Section 的递进顺序</div>
+    </div>
+
+    <div class="callout java">
+      <span class="callout-title">Java 对照视角</span>
+      在 Java 里,你大概率需要拼一套 <code>ThreadLocal</code> + <code>InheritableThreadLocal</code> + <code>InterruptibleFuture</code> + <code>TraceContext</code> 才能凑齐 Go 一个 <code>context.Context</code> 的能力。
+      Go 把这套机制写进了语言生态:<strong>net/http、database/sql、gRPC、各类中间件</strong>都接受 <code>ctx</code> 作为第一个参数。
     </div>
 
     <h2 id="sections">📑 课程目录</h2>
 
     <div class="card-grid">
-      <a class="card" href="./01_context_philosophy.html">
-        <div class="card-title">4.1 · Context 设计哲学</div>
+      <a class="card" href="./01_context_basics.html">
+        <div class="card-title">4.1 · Context 基础</div>
         <div class="card-desc">
-          不可变 · 链式派生 · 取消传播 · Java ThreadLocal 对比
+          <code>Context</code> 接口的 4 个方法 · <code>Background()</code> vs <code>TODO()</code> · 与 Java <code>ThreadLocal</code> 对比
           <span class="badge badge-java">JAVA</span>
         </div>
       </a>
-      <a class="card" href="./02_context_tree.html">
-        <div class="card-title">4.2 · Context 树结构</div>
+      <a class="card" href="./02_context_derived.html">
+        <div class="card-title">4.2 · 派生 Context</div>
         <div class="card-desc">
-          <code>WithCancel</code> / <code>WithTimeout</code> / <code>WithValue</code> 派生子节点,
-          cancel 自上而下广播
-          <span class="badge badge-pitfall">关键</span>
+          <code>WithCancel</code> / <code>WithTimeout</code> / <code>WithDeadline</code> / <code>WithValue</code> · 级联取消的树形结构
+          <span class="badge badge-go">GO 核心</span>
+        </div>
+      </a>
+      <a class="card" href="./03_context_propagation.html">
+        <div class="card-title">4.3 · 传播最佳实践</div>
+        <div class="card-desc">
+          HTTP middleware · 总是第一个参数 · 不要存进 struct · key 类型设计
+          <span class="badge badge-pitfall">PITFALL</span>
         </div>
       </a>
     </div>
 
     <h2 id="run">🚀 运行方式</h2>
-    <p>在 <code>main.go</code> 中调用 <code>lesson_04_context.Run()</code> 即可执行本 Lesson 演示代码:</p>
+    <p>在 <code>main.go</code> 中调用 <code>lesson_04_context.Run()</code> 即可执行本 Lesson 演示代码。</p>
     <pre class="language-bash"><code>go run .
-go test ./unit_02_concurrency/lesson_04_context</code></pre>
-
-    <h2 id="key-points">🎯 本课核心收获</h2>
-    <ul>
-      <li>理解 <strong>Context 树</strong>:任何子 Context 的取消都<strong>不会</strong>影响父级,但父级取消会<strong>级联</strong>取消所有后代。</li>
-      <li>掌握 <code>WithCancel</code> / <code>WithTimeout</code> / <code>WithDeadline</code> / <code>WithValue</code> 四种派生方式的边界。</li>
-      <li>记住三条铁律:<strong>ctx 永远是函数第一个参数</strong>、<strong>cancel 一定要 defer</strong>、<strong>不要把 ctx 放进 struct</strong>。</li>
-      <li>对比 Java <code>InterruptibleFuture</code> / <code>ThreadLocal</code> 的痛点,理解为什么 Go 选择「显式传递」。</li>
-    </ul>
+go test ./unit_02_concurrency/lesson_04_context/...</code></pre>
 
     <div class="page-nav">
-      <a class="prev" href="../lesson_03_select_timeout/05_fan_out.html">
-        <div class="label">← 上一页</div>
-        <div class="title">3.5 Fan-out</div>
+      <a class="prev" href="../lesson_03_select/03_select_pitfalls.html">
+        <div class="label">← 上一节</div>
+        <div class="title">3.3 · select 坑点</div>
       </a>
-      <a class="next" href="./01_context_philosophy.html">
+      <a class="next" href="./01_context_basics.html">
         <div class="label">开始 →</div>
-        <div class="title">4.1 · 设计哲学</div>
+        <div class="title">4.1 · Context 基础</div>
       </a>
     </div>
   </main>
